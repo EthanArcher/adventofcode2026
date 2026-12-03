@@ -6,72 +6,21 @@ import java.util.*;
 
 public class Day03 {
 
-    final char[][] grid;
-    final List<List<Integer>> trees = new ArrayList<>();
-    final List<Position> positions = new ArrayList<>();
     final Set<Position> treeSet = new HashSet<>();
 
     public Day03(String filename) {
-        grid = FileReader.readFileToCharGrid(filename);
-
-        for (int i=0; i< grid.length; i++) {
-            trees.add(new ArrayList<>());
-        }
+        char[][] grid = FileReader.readFileToCharGrid(filename);
 
         for (int row = 0; row < grid.length; row++) {
-            for (int col=0; col < grid[0].length; col++) {
+            for (int col = 0; col < grid[0].length; col++) {
                 if (grid[row][col] == '#') {
-                    trees.get(row).add(col);
-                    positions.add(new Position(row, col));
                     treeSet.add(new Position(row, col));
                 }
             }
         }
-
-        System.out.println(trees);
     }
 
-    public int countSquares() {
-
-        // for each tree in a row,
-        // check if there is also a tree at the bottom left and bottom right positions
-
-        int count = 0;
-
-        for (int row = 0; row<trees.size(); row++) {
-
-            List<Integer> treesInRow = trees.get(row);
-
-            if (treesInRow.size() < 2) {
-                continue;
-            }
-
-            for (int t = 0; t < treesInRow.size(); t++) {
-                for (int c = t + 1; c < treesInRow.size(); c++) {
-
-                    int t1 = treesInRow.get(t);
-                    int t2 = treesInRow.get(c);
-
-                    int squareSize = t2 - t1;
-
-                    if (squareSize + row >= trees.size()) {
-                        continue;
-                    }
-
-                    if (trees.get(squareSize + row).contains(t1) && trees.get(squareSize + row).contains(t2)) {
-                        count++;
-                    }
-
-                }
-
-            }
-        }
-
-        return count;
-
-    }
-
-    public int findSquares() {
+    public int findSquares(boolean gridAlignedSquaresOnly) {
         int totalSquareSides = 0;
 
         // for each pair of trees, check if there is a tree in the other positions to complete the square
@@ -85,6 +34,11 @@ public class Day03 {
 
                 int dRow = tree2.row() - tree1.row();
                 int dCol = tree2.column() - tree1.column();
+
+                // if you only want squares that are in-line either dRow is 0 or dCol is 0
+                if (gridAlignedSquaresOnly && dRow != 0 && dCol != 0) {
+                    continue;
+                }
 
                 /*
                 For each pair of trees, check for the other corners by checking 90 degrees from each tree
@@ -103,26 +57,13 @@ public class Day03 {
                 if (treeSet.contains(t3) && treeSet.contains(t4)) {
                     totalSquareSides++;
                 }
-
-                /* A nice idea but not working in practice
-                    // Euclidean distance between trees
-                    int dRow = tree2.row() - tree1.row();
-                    int dCol = tree2.column() - tree1.column();
-                    int distSq = dRow * dRow + dCol * dCol;
-
-                    counters.merge(distSq, 1, Integer::sum);
-                 */
-
             }
-
         }
 
-        // divide by 4 as you will find every side 4 times
+        // divide by 4 as you will find every square 4 times (once per side)
         return totalSquareSides / 4;
 
     }
-
-
 }
 
 record Position(int row, int column) {}
