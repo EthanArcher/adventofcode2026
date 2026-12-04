@@ -2,7 +2,6 @@ package day04;
 
 import utils.FileReader;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -49,8 +48,7 @@ public class Day04 {
 
             // compare each character
             boolean allMatch = true;
-            while (allMatch) {
-                for (int i=0; i<line.length(); i++) {
+            for (int i=0; i<line.length() && allMatch; i++) {
                     // if the subString ? matches a letter, then replace it with that letter
                     if (barcode.charAt(i) == '?' && line.charAt(i) != '?') {
                         // if the barcode currently has a ?
@@ -62,8 +60,6 @@ public class Day04 {
                     }
 
                     allMatch = allMatch && matchOrWild(line.charAt(i), barcode.charAt(i));
-                }
-                break;
             }
             if (allMatch) {
                 return subString.length();
