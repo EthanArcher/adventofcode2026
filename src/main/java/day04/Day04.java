@@ -43,76 +43,36 @@ public class Day04 {
             return unique.size();
         }
 
-        // find the size of the repeating substring
-        // substring size goes from 1 up to half the length
-        // if it's more than half its unique
-        String uniqueLine = line.replace("?", "");
-//        System.out.println("Line: " + line);
-//        System.out.println("Unique: " + uniqueLine);
-
         for (int substringLength = 1; substringLength <= line.length(); substringLength++) {
             String subString = line.substring(0, substringLength);
-            System.out.println(substringLength + " " + subString);
+            String barcode = subString.repeat( Math.ceilDiv(line.length(), substringLength));
 
-            // if the substring contains a ? - then try the different options for the ?
-            List<String> possibleSubStrings = getPossibleSubstrings(subString, unique);
-
-            for (String possibleSubString : possibleSubStrings) {
-                // repeat the substring so it's the same length
-//                System.out.println("trying: " + possibleSubString);
-
-                if (subString.length() > 16) {
-                    System.exit(5);
-                }
-
-                String barcode = possibleSubString.repeat( Math.ceilDiv(line.length(), substringLength));
-//                System.out.println(barcode);
-
-                //    rrovbrgogryybvro
-                // 16 rgbrgbrgbr?rvo??
-
-                // compare each character
-                boolean allMatch = true;
-                while (allMatch) {
-                    for (int i=0; i<line.length(); i++) {
-                        allMatch = allMatch && matchOrWild(line.charAt(i), barcode.charAt(i));
+            // compare each character
+            boolean allMatch = true;
+            while (allMatch) {
+                for (int i=0; i<line.length(); i++) {
+                    // if the subString ? matches a letter, then replace it with that letter
+                    if (barcode.charAt(i) == '?' && line.charAt(i) != '?') {
+                        // if the barcode currently has a ?
+                        // and it hits an actual letter
+                        // then replace it with the letter and recompute the barcode
+                        int pos = i % substringLength;
+                        subString = subString.substring(0, pos) + line.charAt(i) + subString.substring(pos + 1);
+                        barcode = subString.repeat( Math.ceilDiv(line.length(), substringLength));
                     }
-                    break;
-                }
-                if (allMatch) {
-                    return subString.length();
-                }
 
+                    allMatch = allMatch && matchOrWild(line.charAt(i), barcode.charAt(i));
+                }
+                break;
             }
-
+            if (allMatch) {
+                return subString.length();
+            }
         }
 
         // no substring can match it
         return line.length();
 
-    }
-
-    private List<String> getPossibleSubstrings(String subString, List<String> unique) {
-        // start with one empty string and build up character by character
-        List<String> possibleSubStrings = new ArrayList<>();
-        possibleSubStrings.add("");
-
-        for (char c : subString.toCharArray()) {
-            List<String> next = new ArrayList<>();
-            for (String partial : possibleSubStrings) {
-                if (c == '?') {
-                    // branch: one new string per possible letter
-                    for (String letter : unique) {
-                        next.add(partial + letter);
-                    }
-                } else {
-                    next.add(partial + c);
-                }
-            }
-            possibleSubStrings = next;
-        }
-
-        return possibleSubStrings;
     }
 
     private boolean matchOrWild(char a, char b) {
