@@ -20,11 +20,9 @@ public class Day06 {
                     .map(Integer::parseInt)
                     .collect(Collectors.toSet());
 
-            connections.computeIfAbsent(id, k -> new
-                    HashSet<>()).addAll(connectedTo);
+            connections.computeIfAbsent(id, k -> new HashSet<>()).addAll(connectedTo);
             for (int con : connectedTo) {
-                connections.computeIfAbsent(con, k -> new
-                        HashSet<>()).add(id);
+                connections.computeIfAbsent(con, k -> new HashSet<>()).add(id);
             }
         }
         System.out.println(connections);
