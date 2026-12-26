@@ -18,7 +18,7 @@ public class Day07 {
         List<String> file = FileReader.readFileToString(filename);
         file.forEach(l -> {
             String[] s = l.split(" is ");
-            map.computeIfAbsent(s[0], k -> new ArrayList<>()).add(s[1]);
+            map.computeIfAbsent(s[0], _ -> new ArrayList<>()).add(s[1]);
             positionSet.add(s[0]);
         });
         totalRules = file.size();
@@ -48,7 +48,14 @@ public class Day07 {
         }
     }
 
-    public void findAllPositions() {
+    // part 2: solve every rule together as one system of linear equations, then read off `target`
+    Position findPosition(String target) {
+        Integer targetColumn = column.get(target);
+        if (targetColumn == null) {
+            throw new IllegalArgumentException("No position called " + target);
+        }
+
+
         int[][] matrix = new int[totalRules][positionSet.size()];
         Position[] results = new Position[totalRules];
         int row = 0;
@@ -98,8 +105,7 @@ public class Day07 {
         }
 
         // solve using Gaussian elimination
-        Position x = solve(matrix, results, column.get("X"));
-        System.out.println("X: " + x);
+        return solve(matrix, results, targetColumn);
     }
 
 
@@ -180,7 +186,7 @@ public class Day07 {
         - between
      */
     // this method is the linear equations for part 1
-    public Position positionOf(String location) {
+    Position positionOf(String location) {
         List<String> rules = map.get(location);
         if (rules == null) {
             // p not known so how do we find it
